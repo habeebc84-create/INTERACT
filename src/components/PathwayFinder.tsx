@@ -184,10 +184,10 @@ export default function PathwayFinder() {
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={QUESTIONS[step].id}
-                      initial={{ opacity: 0, x: 28 }}
+                      initial={{ opacity: 0, x: 16 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -28 }}
-                      transition={{ duration: 0.32 }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <h3 className="display mt-7 text-2xl font-bold sm:text-3xl">
                         {QUESTIONS[step].question}
@@ -224,16 +224,16 @@ export default function PathwayFinder() {
                 <motion.div
                   data-effect="result-wash"
                   className="relative overflow-hidden rounded-3xl"
-                  initial={reduce ? false : { opacity: 0, y: 18 }}
+                  initial={reduce ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45 }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {!reduce ? (
                     <motion.span
                       aria-hidden="true"
                       initial={{ x: "-115%" }}
                       animate={{ x: "115%" }}
-                      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                       className="wash-sweep pointer-events-none absolute inset-y-0 left-0 z-10 w-full"
                     />
                   ) : null}
@@ -251,9 +251,9 @@ export default function PathwayFinder() {
                     {COMMITTEE_INFO[result].steps.map((s, i) => (
                       <motion.li
                         key={s}
-                        initial={reduce ? false : { opacity: 0, x: 20 }}
+                        initial={reduce ? false : { opacity: 0, x: 12 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.4, delay: 0.25 + i * 0.12 }}
+                        transition={{ duration: 0.34, delay: 0.12 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                         className="flex gap-3.5"
                       >
                         <span className="display grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink font-bold text-lime">

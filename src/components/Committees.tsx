@@ -21,8 +21,8 @@ function CommitteeCard({ committee, index }: { committee: Committee; index: numb
     const rect = el.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    el.style.setProperty("--tilt-y", `${(px - 0.5) * 9}deg`);
-    el.style.setProperty("--tilt-x", `${(0.5 - py) * 7}deg`);
+    el.style.setProperty("--tilt-y", `${(px - 0.5) * 5}deg`);
+    el.style.setProperty("--tilt-x", `${(0.5 - py) * 4}deg`);
     el.style.setProperty("--sheen-x", `${px * 100}%`);
     el.style.setProperty("--sheen-y", `${py * 100}%`);
   };
@@ -43,7 +43,7 @@ function CommitteeCard({ committee, index }: { committee: Committee; index: numb
       className="vellum-card group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-ink/10 bg-paper/80 p-8 shadow-sm backdrop-blur-sm hover:shadow-2xl hover:shadow-violet/15"
     >
       <span
-        className="display relative text-5xl font-bold text-violet/25 transition group-hover:text-violet/60"
+        className="display relative text-5xl font-bold text-violet/35 transition group-hover:text-violet/70"
         aria-hidden="true"
       >
         0{index + 1}

@@ -17,6 +17,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Fixed nav must never cover a section heading after an anchor jump */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);
@@ -45,7 +50,7 @@ body {
 }
 
 .text-outline {
-  -webkit-text-stroke: 1.5px rgba(247, 243, 234, 0.55);
+  -webkit-text-stroke: 2px rgba(247, 243, 234, 0.78);
   color: transparent;
 }
 
@@ -112,8 +117,8 @@ body {
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  animation: prism-travel 3.2s linear infinite;
-  filter: drop-shadow(0 0 10px rgba(200, 245, 66, 0.45));
+  animation: prism-travel 6s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(200, 245, 66, 0.3));
 }
 .prism-btn::after {
   content: "";
@@ -127,8 +132,8 @@ body {
   pointer-events: none;
 }
 .prism-btn:hover::after { animation: prism-sheen 0.9s ease; }
-.prism-btn:hover { transform: translateY(-2px); }
-.prism-btn:active { transform: scale(0.96); }
+.prism-btn:hover { transform: translateY(-1px); }
+.prism-btn:active { transform: scale(0.98); }
 @keyframes prism-travel { to { --prism-angle: 360deg; } }
 @keyframes prism-sheen {
   from { background-position: 130% 0; }
@@ -138,7 +143,7 @@ body {
 /* Followspot beam above the active audience tab */
 .followspot-beam {
   clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
-  background: linear-gradient(to bottom, rgba(200, 245, 66, 0.55), rgba(200, 245, 66, 0.02));
+  background: linear-gradient(to bottom, rgba(200, 245, 66, 0.34), rgba(200, 245, 66, 0.01));
   filter: blur(1px);
 }
 
@@ -146,8 +151,7 @@ body {
 .vellum-card {
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transform-style: preserve-3d;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
-  will-change: transform;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
 }
 .vellum-card::before {
   content: "";
@@ -158,27 +162,27 @@ body {
   background:
     radial-gradient(420px circle at var(--sheen-x, 50%) var(--sheen-y, 0%), rgba(139, 92, 246, 0.16), transparent 55%),
     linear-gradient(160deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 42%);
-  opacity: 0.85;
+  opacity: 0.55;
 }
 .vellum-fan li {
-  transition: transform 380ms cubic-bezier(0.34, 1.4, 0.64, 1), background-color 250ms ease;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
   transform-origin: left center;
 }
 .vellum-card[data-fanned="true"] .vellum-fan li:nth-child(1),
-.vellum-card:hover .vellum-fan li:nth-child(1) { transform: rotate(-1.4deg) translate(4px, -3px); }
+.vellum-card:hover .vellum-fan li:nth-child(1) { transform: rotate(-0.7deg) translate(3px, -2px); }
 .vellum-card[data-fanned="true"] .vellum-fan li:nth-child(2),
-.vellum-card:hover .vellum-fan li:nth-child(2) { transform: rotate(0.4deg) translate(10px, 0); }
+.vellum-card:hover .vellum-fan li:nth-child(2) { transform: rotate(0.2deg) translate(6px, 0); }
 .vellum-card[data-fanned="true"] .vellum-fan li:nth-child(3),
-.vellum-card:hover .vellum-fan li:nth-child(3) { transform: rotate(1.6deg) translate(4px, 3px); }
+.vellum-card:hover .vellum-fan li:nth-child(3) { transform: rotate(0.8deg) translate(3px, 2px); }
 
 /* Colour-wash sweep used on topic change / result reveal */
 .wash-sweep {
   background: linear-gradient(
     100deg,
     transparent 0%,
-    rgba(139, 92, 246, 0.38) 32%,
-    rgba(200, 245, 66, 0.42) 52%,
-    rgba(139, 92, 246, 0.25) 72%,
+    rgba(139, 92, 246, 0.22) 32%,
+    rgba(200, 245, 66, 0.26) 52%,
+    rgba(139, 92, 246, 0.14) 72%,
     transparent 100%
   );
 }

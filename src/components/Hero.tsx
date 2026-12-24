@@ -7,6 +7,7 @@ import { STATS } from "@/lib/data";
 function Waveform() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouseRef = useRef(0.5);
+  const smoothRef = useRef(0.5);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -32,6 +33,8 @@ function Waveform() {
     window.addEventListener("resize", resize);
 
     const draw = (time: number) => {
+      // Ease the pointer position so bars swell smoothly, never jump.
+      smoothRef.current += (mouseRef.current - smoothRef.current) * 0.06;
       ctx.clearRect(0, 0, width, height);
       const bars = Math.max(28, Math.floor(width / 22));
       const gap = width / bars;
@@ -39,14 +42,14 @@ function Waveform() {
       for (let i = 0; i < bars; i++) {
         const x = i * gap + gap / 2;
         const p = i / bars;
-        const mouseBoost = Math.exp(-Math.pow((p - mouseRef.current) * 4, 2)) * 0.9;
+        const mouseBoost = Math.exp(-Math.pow((p - smoothRef.current) * 4, 2)) * 0.55;
         const wave =
-          Math.abs(Math.sin(p * 9 + time / 650)) * 0.55 +
-          Math.abs(Math.sin(p * 23 - time / 420)) * 0.3 +
+          Math.abs(Math.sin(p * 9 + time / 900)) * 0.5 +
+          Math.abs(Math.sin(p * 23 - time / 650)) * 0.25 +
           mouseBoost;
         const h = Math.max(6, wave * height * 0.42);
         const lime = i % 5 === 2 || mouseBoost > 0.45;
-        ctx.fillStyle = lime ? "rgba(200,245,66,0.95)" : "rgba(139,92,246,0.75)";
+        ctx.fillStyle = lime ? "rgba(200,245,66,0.9)" : "rgba(139,92,246,0.62)";
         const w = Math.max(3, gap * 0.42);
         ctx.beginPath();
         ctx.roundRect(x - w / 2, mid - h / 2, w, h, w / 2);
@@ -54,15 +57,23 @@ function Waveform() {
       }
     };
 
+    let visible = true;
     if (reduced) {
       draw(1200);
     } else {
       const loop = (t: number) => {
-        draw(t);
+        if (visible) draw(t);
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
     }
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 },
+    );
+    io.observe(canvas);
 
     const onMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -72,6 +83,7 @@ function Waveform() {
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
     };
@@ -80,7 +92,7 @@ function Waveform() {
   return (
     <canvas
       ref={canvasRef}
-      className="h-36 w-full sm:h-44"
+      className="h-28 w-full sm:h-36"
       role="img"
       aria-label="Animated voice waveform — the sound of a community finding its voice"
     />
@@ -115,11 +127,13 @@ function PollenField() {
       height = rect.height;
       canvas.width = Math.max(1, Math.floor(width));
       canvas.height = Math.max(1, Math.floor(height));
-      const gap = width < 640 ? 34 : 30;
+      // Gap sized from area so the capped grid covers the full hero evenly
+      // instead of bunching into the top rows on wide screens.
+      const gap = Math.max(36, Math.sqrt((width * height) / 380));
       dots = [];
-      for (let y = gap / 2; y < height && dots.length < 420; y += gap) {
-        for (let x = gap / 2; x < width && dots.length < 420; x += gap) {
-          dots.push({ x, y, r: 1.4, phase: (x * 7 + y * 13) % 6.28 });
+      for (let y = gap / 2; y < height; y += gap) {
+        for (let x = gap / 2; x < width; x += gap) {
+          dots.push({ x, y, r: 1.2, phase: (x * 7 + y * 13) % 6.28 });
         }
       }
     };
@@ -134,15 +148,15 @@ function PollenField() {
         const dist = Math.hypot(dx, dy);
         const near = Math.max(0, 1 - dist / 150);
         const drift = reduced ? 0 : Math.sin(time / 1400 + dot.phase) * 3;
-        const push = near * near * 16;
+        const push = near * near * 10;
         const px = dot.x + (dist > 0 ? (dx / dist) * push : 0);
         const py = dot.y + drift + (dist > 0 ? (dy / dist) * push : 0);
         ctx.beginPath();
-        ctx.arc(px, py, dot.r + near * 2.4, 0, Math.PI * 2);
+        ctx.arc(px, py, dot.r + near * 1.6, 0, Math.PI * 2);
         ctx.fillStyle =
           near > 0.25
-            ? `rgba(200,245,66,${0.25 + near * 0.65})`
-            : "rgba(247,243,234,0.16)";
+            ? `rgba(200,245,66,${0.18 + near * 0.45})`
+            : "rgba(247,243,234,0.09)";
         ctx.fill();
       }
     };
@@ -198,9 +212,9 @@ function PollenField() {
 export default function Hero() {
   const reduce = useReducedMotion();
   const rise = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 34 },
+    initial: reduce ? false : { opacity: 0, y: 22 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] as const },
+    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
   });
 
   return (
@@ -219,20 +233,20 @@ export default function Hero() {
           <span className="text-paper/60">Public speaking · Debate · Leadership</span>
         </motion.p>
 
-        <motion.h1 {...rise(0.08)} className="display mt-7 max-w-5xl text-[2.9rem] font-bold leading-[0.98] sm:text-7xl lg:text-8xl">
+        <motion.h1 {...rise(0.06)} className="display mt-7 max-w-5xl text-[2.9rem] font-bold leading-[0.98] sm:text-7xl lg:text-8xl">
           The stage
           <br />
           is <span className="text-lime">yours.</span>{" "}
           <span className="text-outline">Take it.</span>
         </motion.h1>
 
-        <motion.p {...rise(0.16)} className="mt-7 max-w-2xl text-lg leading-relaxed text-paper/78 sm:text-xl">
+        <motion.p {...rise(0.12)} className="mt-7 max-w-2xl text-lg leading-relaxed text-paper/85 sm:text-xl">
           InteractUp is a free community where students, professionals and founders conquer
           stage fear, master impromptu speaking, execute live projects — and get heard by
           the people who can open doors.
         </motion.p>
 
-        <motion.div {...rise(0.24)} className="mt-9 flex flex-wrap gap-3">
+        <motion.div {...rise(0.18)} className="mt-9 flex flex-wrap gap-3">
           <a
             href="#booth"
             data-effect="prism-cta"
@@ -251,12 +265,12 @@ export default function Hero() {
           </a>
         </motion.div>
 
-        <motion.div {...rise(0.32)} className="mt-12">
+        <motion.div {...rise(0.24)} className="mt-10">
           <Waveform />
         </motion.div>
 
         <motion.dl
-          {...rise(0.4)}
+          {...rise(0.3)}
           className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-paper/12 ring-1 ring-paper/15 lg:grid-cols-4"
         >
           {STATS.map((stat) => (
@@ -266,7 +280,7 @@ export default function Hero() {
             </div>
           ))}
         </motion.dl>
-        <p className="mt-3 text-xs text-paper/45">
+        <p className="mt-3 text-xs text-paper/55">
           Community figures as reported by InteractUp on interactup.in.
         </p>
       </div>
@@ -274,7 +288,7 @@ export default function Hero() {
       <div className="relative overflow-hidden border-t border-paper/12 py-4" aria-hidden="true">
         <div className="marquee-track flex w-max gap-10 whitespace-nowrap pr-10">
           {[0, 1].map((copy) => (
-            <span key={copy} className="display flex gap-10 text-sm font-bold uppercase tracking-[0.3em] text-paper/55">
+            <span key={copy} className="display flex gap-10 text-sm font-bold uppercase tracking-[0.3em] text-paper/65">
               {["Speak", "Debate", "Lead", "Build", "Connect", "Pitch", "Compete", "Grow"].map((word) => (
                 <span key={word} className="flex items-center gap-10">
                   {word} <span className="text-lime">✦</span>

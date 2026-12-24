@@ -269,14 +269,14 @@ export default function SpeakerBooth() {
                           aria-hidden="true"
                           initial={{ x: "-115%" }}
                           animate={{ x: "115%" }}
-                          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                           className="wash-sweep pointer-events-none absolute inset-y-0 left-0 z-10 w-full"
                         />
                       ) : null}
                       <motion.p
-                        initial={reduce ? false : { opacity: 0, y: 16, clipPath: "inset(0 100% 0 0)" }}
-                        animate={{ opacity: 1, y: 0, clipPath: "inset(0 0% 0 0)" }}
-                        transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                        initial={reduce ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.4, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
                         className="display mt-3 text-3xl font-bold leading-tight sm:text-4xl"
                       >
                         “{topic}”

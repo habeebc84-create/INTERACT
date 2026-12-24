@@ -54,7 +54,7 @@ export default function Ecosystem() {
                       transition={
                         reduce
                           ? { duration: 0 }
-                          : { type: "spring", stiffness: 420, damping: 22, mass: 0.7 }
+                          : { type: "spring", stiffness: 340, damping: 30, mass: 0.8 }
                       }
                       className="absolute inset-0 rounded-full bg-ink shadow-lg shadow-ink/25"
                     >
@@ -82,16 +82,16 @@ export default function Ecosystem() {
                   <motion.li
                     key={item.name}
                     layout
-                    initial={{ opacity: 0, scale: 0.96 }}
+                    initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.3 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <button
                       type="button"
                       onClick={() => setSelected(item)}
                       aria-pressed={isActive}
-                      className={`h-full w-full rounded-3xl border-2 p-6 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10 ${
+                      className={`h-full w-full rounded-3xl border-2 p-6 text-left transition duration-200 hover:shadow-xl hover:shadow-ink/10 ${
                         isActive
                           ? "border-violet bg-violet/6 shadow-lg shadow-violet/10"
                           : "border-ink/10 bg-cream hover:border-ink/30"
@@ -115,13 +115,13 @@ export default function Ecosystem() {
             </AnimatePresence>
           </motion.ul>
 
-          <div className="on-dark sticky top-24 rounded-[2rem] bg-ink p-7 text-paper sm:p-9">
+          <div className="on-dark sticky top-24 min-h-[22rem] rounded-[2rem] bg-ink p-7 text-paper sm:p-9">
             <AnimatePresence mode="wait">
               <motion.div
                 key={selected.name}
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.3 }}
               >
                 <p className="text-xs font-bold uppercase tracking-[0.25em] text-lime">

@@ -28,7 +28,7 @@ export default function Audiences() {
 
         <Reveal delay={0.1}>
           <div
-            className="relative mt-16 flex flex-wrap gap-2"
+            className="relative mt-14 flex flex-wrap gap-2"
             role="tablist"
             aria-label="Choose your audience"
             data-effect="followspot-tabs"
@@ -64,7 +64,7 @@ export default function Audiences() {
                         transition={
                           reduce
                             ? { duration: 0 }
-                            : { type: "spring", stiffness: 260, damping: 24, mass: 0.9 }
+                            : { type: "spring", stiffness: 300, damping: 30, mass: 0.9 }
                         }
                         style={{ x: "-50%" }}
                         className="followspot-beam pointer-events-none absolute -top-14 left-1/2 h-14 w-28"
@@ -75,7 +75,7 @@ export default function Audiences() {
                         transition={
                           reduce
                             ? { duration: 0 }
-                            : { type: "spring", stiffness: 320, damping: 26, mass: 0.85 }
+                            : { type: "spring", stiffness: 300, damping: 30, mass: 0.9 }
                         }
                         className="absolute inset-0 rounded-full bg-lime shadow-[0_0_36px_rgba(200,245,66,0.45)]"
                       />
@@ -94,11 +94,11 @@ export default function Audiences() {
             id={`panel-${active}`}
             role="tabpanel"
             aria-labelledby={`tab-${active}`}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.38 }}
-            className="mt-8 grid gap-10 rounded-[2rem] bg-ink-2 p-7 ring-1 ring-paper/12 sm:p-11 lg:grid-cols-2"
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8 grid gap-10 rounded-[2rem] lg:min-h-[26rem] bg-ink-2 p-7 ring-1 ring-paper/12 sm:p-11 lg:grid-cols-2"
           >
             <div>
               <h3 className="display text-3xl font-bold leading-tight sm:text-4xl">
@@ -116,9 +116,9 @@ export default function Audiences() {
               {audience.points.map((point, i) => (
                 <motion.li
                   key={point}
-                  initial={reduce ? false : { opacity: 0, x: 22 }}
+                  initial={reduce ? false : { opacity: 0, x: 14 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.4, delay: 0.08 + i * 0.07 }}
+                  transition={{ duration: 0.34, delay: 0.04 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                   className="flex gap-4 rounded-2xl bg-paper/6 px-5 py-4 ring-1 ring-paper/10"
                 >
                   <span className="display font-bold text-lime" aria-hidden="true">
