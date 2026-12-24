@@ -4,6 +4,9 @@ An original, functional reimagining of [InteractUp](https://interactup.in/) — 
 public speaking, debate and leadership community — built for the **InteractUp Nexus National
 Hackathon, Round 1: Website Reimagination Challenge** (Unstop).
 
+**Live site:** https://habeebc84-create.github.io/INTERACT/ (GitHub Pages, deployed
+automatically from `main` by `.github/workflows/deploy.yml`)
+
 The idea: most redesigns are brochures. This one is a product. Within 30 seconds of landing,
 a visitor can take a real impromptu speaking challenge, get an honest scorecard, and be routed
 to the committee that fits them — while colleges, companies and founders each get a door built
@@ -49,10 +52,9 @@ for them.
 - Fully responsive, mobile-first; verified at 390px with zero horizontal overflow.
 - SEO: title/description/keywords, Open Graph and Twitter cards, semantic heading order,
   descriptive link text, favicon, `robots` metadata.
-- Security headers via `next.config.ts`: Content-Security-Policy, `X-Frame-Options: DENY`,
-  `X-Content-Type-Options: nosniff`, strict referrer policy, and a Permissions-Policy that
-  allows the microphone only for this origin (needed by the Booth) and denies camera,
-  geolocation and payment.
+- Privacy/security: no backend, auth, database, payments or API keys; Booth audio and
+  transcripts never leave the browser; microphone access is gated by the browser permission
+  prompt on HTTPS. (Custom CSP/frame headers cannot be set on GitHub Pages static hosting.)
 
 Community figures (6,000+ members, 45+ campuses) are labelled on-page as reported by
 InteractUp on interactup.in.
@@ -66,7 +68,7 @@ InteractUp on interactup.in.
 | Motion | Motion (Framer Motion successor) + canvas waveform |
 | Speech | Web Speech API (`SpeechRecognition`, best-effort) + MediaRecorder |
 | Tests | Node's built-in test runner for the scoring logic |
-| Hosting-ready | Static prerender; deployable to Vercel / Cloudflare Pages as-is |
+| Hosting | GitHub Pages static export (`output: 'export'`, basePath `/INTERACT`), auto-deployed by GitHub Actions |
 
 No database, auth, payments or API keys are needed — the Booth and quiz run entirely
 client-side, which is also the privacy story.
@@ -84,8 +86,7 @@ Verify:
 npm test           # Speaker Booth scoring-logic tests
 npm run typecheck  # TypeScript
 npm run lint       # ESLint (Next.js config)
-npm run build      # production build (static)
-npm run start      # serve the production build
+npm run build      # production static export -> out/ (assets under /INTERACT/)
 ```
 
 Note: microphone recording and speech recognition require a secure context (HTTPS or
@@ -117,7 +118,7 @@ No competitor or template code/design was copied.
 - [x] Source code — this repository
 - [x] Project documentation — this README
 - [x] Tools & AI disclosure — above
-- [ ] Live deployed link — deploy this repo (Vercel/Cloudflare Pages, zero config) and add the URL here
+- [x] Live deployed link — https://habeebc84-create.github.io/INTERACT/ (GitHub Pages)
 - [ ] Walkthrough video — record the Booth, Pathway Finder and audience switcher in action
 - [ ] One `.docx` compiling all links + a Google Drive folder with the video, per the Round 1 rules
 

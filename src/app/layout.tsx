@@ -10,6 +10,7 @@ const description =
   "A reimagined InteractUp: India's free public speaking, debate and leadership community. Try the 30-Second Speaker Booth, find your pathway, launch a campus chapter, or partner with 6,000+ members across 45+ campuses.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://habeebc84-create.github.io/INTERACT/"),
   title,
   description,
   keywords: [
