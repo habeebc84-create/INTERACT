@@ -4,8 +4,8 @@ An original, functional reimagining of [InteractUp](https://interactup.in/) — 
 public speaking, debate and leadership community — built for the **InteractUp Nexus National
 Hackathon, Round 1: Website Reimagination Challenge** (Unstop).
 
-**Live site:** https://habeebc84-create.github.io/INTERACT/ (GitHub Pages, deployed
-automatically from `main` by `.github/workflows/deploy.yml`)
+**Live site:** https://habeebc84-create.github.io/INTERACT/ (GitHub Pages, served from the
+`gh-pages` branch; source on `main`, static export via `npm run build`)
 
 The idea: most redesigns are brochures. This one is a product. Within 30 seconds of landing,
 a visitor can take a real impromptu speaking challenge, get an honest scorecard, and be routed
@@ -68,7 +68,7 @@ InteractUp on interactup.in.
 | Motion | Motion (Framer Motion successor) + canvas waveform |
 | Speech | Web Speech API (`SpeechRecognition`, best-effort) + MediaRecorder |
 | Tests | Node's built-in test runner for the scoring logic |
-| Hosting | GitHub Pages static export (`output: 'export'`, basePath `/INTERACT`), auto-deployed by GitHub Actions |
+| Hosting | GitHub Pages static export (`output: 'export'`, basePath `/INTERACT`), built site on `gh-pages` branch |
 
 No database, auth, payments or API keys are needed — the Booth and quiz run entirely
 client-side, which is also the privacy story.
