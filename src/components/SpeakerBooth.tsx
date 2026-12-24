@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   BOOTH_CATEGORIES,
   BOOTH_TOPICS,
@@ -41,6 +41,7 @@ function getRecognitionCtor(): (new () => RecognitionLike) | null {
 const DURATION = 30;
 
 export default function SpeakerBooth() {
+  const reduce = useReducedMotion();
   const [category, setCategory] = useState<BoothCategory>("jam");
   const [topic, setTopic] = useState<string>(BOOTH_TOPICS.jam[4]);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -250,21 +251,37 @@ export default function SpeakerBooth() {
                 </div>
                 <p className="mt-3 text-sm text-paper/60">{activeHint}</p>
 
-                <div className="mt-8 min-h-36">
+                <div className="relative mt-8 min-h-36 overflow-hidden rounded-3xl" data-effect="topic-wash">
                   <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-bright">
                     Your topic
                   </p>
                   <AnimatePresence mode="wait">
-                    <motion.p
+                    <motion.div
                       key={topic}
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.35 }}
-                      className="display mt-3 text-3xl font-bold leading-tight sm:text-4xl"
+                      initial={reduce ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="relative"
                     >
-                      “{topic}”
-                    </motion.p>
+                      {!reduce ? (
+                        <motion.span
+                          aria-hidden="true"
+                          initial={{ x: "-115%" }}
+                          animate={{ x: "115%" }}
+                          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                          className="wash-sweep pointer-events-none absolute inset-y-0 left-0 z-10 w-full"
+                        />
+                      ) : null}
+                      <motion.p
+                        initial={reduce ? false : { opacity: 0, y: 16, clipPath: "inset(0 100% 0 0)" }}
+                        animate={{ opacity: 1, y: 0, clipPath: "inset(0 0% 0 0)" }}
+                        transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                        className="display mt-3 text-3xl font-bold leading-tight sm:text-4xl"
+                      >
+                        “{topic}”
+                      </motion.p>
+                    </motion.div>
                   </AnimatePresence>
                 </div>
 

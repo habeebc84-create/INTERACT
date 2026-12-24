@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { AUDIENCES, type AudienceId } from "@/lib/data";
 import Reveal, { SectionHeading } from "./Reveal";
 
 const ORDER: AudienceId[] = ["students", "colleges", "partners", "startups"];
 
 export default function Audiences() {
+  const reduce = useReducedMotion();
   const [active, setActive] = useState<AudienceId>("students");
   const audience = AUDIENCES[active];
 
@@ -26,25 +27,64 @@ export default function Audiences() {
         />
 
         <Reveal delay={0.1}>
-          <div className="mt-12 flex flex-wrap gap-2" role="tablist" aria-label="Choose your audience">
-            {ORDER.map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`tab-${id}`}
-                aria-selected={active === id}
-                aria-controls={`panel-${id}`}
-                onClick={() => setActive(id)}
-                className={`rounded-full px-5 py-3 font-bold transition ${
-                  active === id
-                    ? "bg-lime text-ink"
-                    : "bg-paper/10 text-paper/80 hover:bg-paper/20 hover:text-paper"
-                }`}
-              >
-                {AUDIENCES[id].label}
-              </button>
-            ))}
+          <div
+            className="relative mt-16 flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Choose your audience"
+            data-effect="followspot-tabs"
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+              const idx = ORDER.indexOf(active);
+              const next =
+                ORDER[(idx + (e.key === "ArrowRight" ? 1 : ORDER.length - 1)) % ORDER.length];
+              setActive(next);
+              document.getElementById(`tab-${next}`)?.focus();
+            }}
+          >
+            {ORDER.map((id) => {
+              const isActive = active === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${id}`}
+                  aria-selected={isActive}
+                  aria-controls={`panel-${id}`}
+                  onClick={() => setActive(id)}
+                  className={`relative rounded-full px-5 py-3 font-bold transition-colors ${
+                    isActive ? "text-ink" : "bg-paper/10 text-paper/80 hover:bg-paper/20 hover:text-paper"
+                  }`}
+                >
+                  {isActive ? (
+                    <>
+                      <motion.span
+                        layoutId="followspot-beam"
+                        aria-hidden="true"
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 260, damping: 24, mass: 0.9 }
+                        }
+                        style={{ x: "-50%" }}
+                        className="followspot-beam pointer-events-none absolute -top-14 left-1/2 h-14 w-28"
+                      />
+                      <motion.span
+                        layoutId="followspot-pill"
+                        aria-hidden="true"
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 320, damping: 26, mass: 0.85 }
+                        }
+                        className="absolute inset-0 rounded-full bg-lime shadow-[0_0_36px_rgba(200,245,66,0.45)]"
+                      />
+                    </>
+                  ) : null}
+                  <span className="relative z-10">{AUDIENCES[id].label}</span>
+                </button>
+              );
+            })}
           </div>
         </Reveal>
 
@@ -74,15 +114,18 @@ export default function Audiences() {
             </div>
             <ul className="space-y-3.5 self-center">
               {audience.points.map((point, i) => (
-                <li
+                <motion.li
                   key={point}
+                  initial={reduce ? false : { opacity: 0, x: 22 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.4, delay: 0.08 + i * 0.07 }}
                   className="flex gap-4 rounded-2xl bg-paper/6 px-5 py-4 ring-1 ring-paper/10"
                 >
                   <span className="display font-bold text-lime" aria-hidden="true">
                     0{i + 1}
                   </span>
                   <span className="leading-relaxed text-paper/88">{point}</span>
-                </li>
+                </motion.li>
               ))}
             </ul>
           </motion.div>

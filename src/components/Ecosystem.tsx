@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ECOSYSTEM, type EcoCategory, type EcoItem } from "@/lib/data";
 import Reveal, { SectionHeading } from "./Reveal";
 
 const FILTERS: ("All" | EcoCategory)[] = ["All", "Speak", "Build", "Connect", "Lead", "Impact"];
 
 export default function Ecosystem() {
+  const reduce = useReducedMotion();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [selected, setSelected] = useState<EcoItem>(ECOSYSTEM[1]);
 
@@ -26,25 +27,49 @@ export default function Ecosystem() {
         />
 
         <Reveal delay={0.08}>
-          <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filter communities">
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFilter(f)}
-                aria-pressed={filter === f}
-                className={`rounded-full px-5 py-2.5 font-bold transition ${
-                  filter === f
-                    ? "bg-ink text-lime"
-                    : "border border-ink/18 bg-cream text-ink/75 hover:border-violet hover:text-violet"
-                }`}
-              >
-                {f}
-                <span className="ml-2 text-sm opacity-60">
-                  {f === "All" ? ECOSYSTEM.length : ECOSYSTEM.filter((i) => i.category === f).length}
-                </span>
-              </button>
-            ))}
+          <div
+            className="mt-10 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filter communities"
+            data-effect="bead-filter"
+          >
+            {FILTERS.map((f) => {
+              const isActive = filter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFilter(f)}
+                  aria-pressed={isActive}
+                  className={`relative rounded-full px-5 py-2.5 font-bold transition-colors ${
+                    isActive
+                      ? "text-lime"
+                      : "border border-ink/18 bg-cream text-ink/75 hover:border-violet hover:text-violet"
+                  }`}
+                >
+                  {isActive ? (
+                    <motion.span
+                      layoutId="eco-bead"
+                      aria-hidden="true"
+                      transition={
+                        reduce
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 22, mass: 0.7 }
+                      }
+                      className="absolute inset-0 rounded-full bg-ink shadow-lg shadow-ink/25"
+                    >
+                      <span className="absolute left-4 top-1.5 h-2 w-8 rounded-full bg-paper/35 blur-[2px]" />
+                    </motion.span>
+                  ) : null}
+                  <span className="relative z-10">
+                    {f}
+                    <span className="ml-2 text-sm opacity-60">
+                      {f === "All" ? ECOSYSTEM.length : ECOSYSTEM.filter((i) => i.category === f).length}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </Reveal>
 
@@ -66,7 +91,7 @@ export default function Ecosystem() {
                       type="button"
                       onClick={() => setSelected(item)}
                       aria-pressed={isActive}
-                      className={`h-full w-full rounded-3xl border-2 p-6 text-left transition ${
+                      className={`h-full w-full rounded-3xl border-2 p-6 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10 ${
                         isActive
                           ? "border-violet bg-violet/6 shadow-lg shadow-violet/10"
                           : "border-ink/10 bg-cream hover:border-ink/30"

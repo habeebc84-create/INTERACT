@@ -87,6 +87,114 @@ function Waveform() {
   );
 }
 
+/**
+ * Pollen field: a capped dot grid behind the headline that glows and parts
+ * under the pointer. Pauses off-screen; still frame for reduced motion.
+ * Original implementation inspired by pointer-reactive particle references.
+ */
+function PollenField() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pointer = { x: -9999, y: -9999 };
+    let raf = 0;
+    let visible = true;
+    let width = 0;
+    let height = 0;
+    type Dot = { x: number; y: number; r: number; phase: number };
+    let dots: Dot[] = [];
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width));
+      canvas.height = Math.max(1, Math.floor(height));
+      const gap = width < 640 ? 34 : 30;
+      dots = [];
+      for (let y = gap / 2; y < height && dots.length < 420; y += gap) {
+        for (let x = gap / 2; x < width && dots.length < 420; x += gap) {
+          dots.push({ x, y, r: 1.4, phase: (x * 7 + y * 13) % 6.28 });
+        }
+      }
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const draw = (time: number) => {
+      ctx.clearRect(0, 0, width, height);
+      for (const dot of dots) {
+        const dx = dot.x - pointer.x;
+        const dy = dot.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        const near = Math.max(0, 1 - dist / 150);
+        const drift = reduced ? 0 : Math.sin(time / 1400 + dot.phase) * 3;
+        const push = near * near * 16;
+        const px = dot.x + (dist > 0 ? (dx / dist) * push : 0);
+        const py = dot.y + drift + (dist > 0 ? (dy / dist) * push : 0);
+        ctx.beginPath();
+        ctx.arc(px, py, dot.r + near * 2.4, 0, Math.PI * 2);
+        ctx.fillStyle =
+          near > 0.25
+            ? `rgba(200,245,66,${0.25 + near * 0.65})`
+            : "rgba(247,243,234,0.16)";
+        ctx.fill();
+      }
+    };
+
+    if (reduced) {
+      draw(0);
+    } else {
+      const loop = (t: number) => {
+        if (visible) draw(t);
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+    }
+
+    const onMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+    };
+    const onLeave = () => {
+      pointer.x = -9999;
+      pointer.y = -9999;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerleave", onLeave);
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 },
+    );
+    io.observe(canvas);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      data-effect="pollen-field"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    />
+  );
+}
+
 export default function Hero() {
   const reduce = useReducedMotion();
   const rise = (delay: number) => ({
@@ -101,6 +209,7 @@ export default function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[54rem] -translate-x-1/2 rounded-full bg-violet/35 blur-[130px]"
       />
+      <PollenField />
       <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-32 sm:px-6 sm:pt-40">
         <motion.p {...rise(0)} className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-lime">
           <span className="inline-flex items-center gap-2 rounded-full border border-lime/40 px-3 py-1.5">
@@ -126,9 +235,10 @@ export default function Hero() {
         <motion.div {...rise(0.24)} className="mt-9 flex flex-wrap gap-3">
           <a
             href="#booth"
-            className="pulse-ring rounded-full bg-lime px-7 py-3.5 font-bold text-ink transition hover:bg-paper"
+            data-effect="prism-cta"
+            className="prism-btn rounded-full bg-lime px-7 py-3.5 font-bold text-ink hover:bg-paper"
           >
-            Try the 30-Second Speaker Booth
+            <span className="relative z-10">Try the 30-Second Speaker Booth</span>
           </a>
           <a
             href="#pathway"

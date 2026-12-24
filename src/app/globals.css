@@ -77,9 +77,116 @@ body {
   100% { box-shadow: 0 0 0 18px rgba(200, 245, 66, 0); }
 }
 
+/* ---- v2 motion polish (original implementations, Scrolltide-inspired) ---- */
+
+/* Prism rim-light CTA: a spectral highlight travels around the pill */
+@property --prism-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.prism-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease;
+}
+.prism-btn::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--prism-angle),
+    transparent 0deg,
+    rgba(139, 92, 246, 0.95) 55deg,
+    rgba(200, 245, 66, 1) 105deg,
+    rgba(247, 243, 234, 0.9) 145deg,
+    transparent 200deg,
+    rgba(109, 40, 217, 0.7) 300deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: prism-travel 3.2s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(200, 245, 66, 0.45));
+}
+.prism-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  pointer-events: none;
+}
+.prism-btn:hover::after { animation: prism-sheen 0.9s ease; }
+.prism-btn:hover { transform: translateY(-2px); }
+.prism-btn:active { transform: scale(0.96); }
+@keyframes prism-travel { to { --prism-angle: 360deg; } }
+@keyframes prism-sheen {
+  from { background-position: 130% 0; }
+  to { background-position: -40% 0; }
+}
+
+/* Followspot beam above the active audience tab */
+.followspot-beam {
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, rgba(200, 245, 66, 0.55), rgba(200, 245, 66, 0.02));
+  filter: blur(1px);
+}
+
+/* Vellum committee cards: glass sheen + fanned detail rows */
+.vellum-card {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  will-change: transform;
+}
+.vellum-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(420px circle at var(--sheen-x, 50%) var(--sheen-y, 0%), rgba(139, 92, 246, 0.16), transparent 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 42%);
+  opacity: 0.85;
+}
+.vellum-fan li {
+  transition: transform 380ms cubic-bezier(0.34, 1.4, 0.64, 1), background-color 250ms ease;
+  transform-origin: left center;
+}
+.vellum-card[data-fanned="true"] .vellum-fan li:nth-child(1),
+.vellum-card:hover .vellum-fan li:nth-child(1) { transform: rotate(-1.4deg) translate(4px, -3px); }
+.vellum-card[data-fanned="true"] .vellum-fan li:nth-child(2),
+.vellum-card:hover .vellum-fan li:nth-child(2) { transform: rotate(0.4deg) translate(10px, 0); }
+.vellum-card[data-fanned="true"] .vellum-fan li:nth-child(3),
+.vellum-card:hover .vellum-fan li:nth-child(3) { transform: rotate(1.6deg) translate(4px, 3px); }
+
+/* Colour-wash sweep used on topic change / result reveal */
+.wash-sweep {
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(139, 92, 246, 0.38) 32%,
+    rgba(200, 245, 66, 0.42) 52%,
+    rgba(139, 92, 246, 0.25) 72%,
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .marquee-track, .pulse-ring { animation: none; }
+  .marquee-track, .pulse-ring, .prism-btn::before, .prism-btn::after { animation: none; }
+  .vellum-card, .vellum-fan li, .prism-btn { transform: none !important; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

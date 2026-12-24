@@ -40,6 +40,13 @@ for them.
   was transmitted.
 - **FAQ accordion**, animated voice-waveform hero (canvas, mouse-reactive), scroll reveals,
   marquee, sticky nav with mobile menu.
+- **Motion layer (v2)** — original implementations inspired by animated-component references
+  (see disclosure): a followspot beam that rolls to the active audience tab, a prism rim-light
+  travelling around the hero CTA, frosted vellum committee cards that tilt toward the pointer
+  and fan their detail rows, a liquid bead indicator sliding between ecosystem filters, a
+  colour-wash sweep when the Booth topic changes and when the Pathway result reveals, and a
+  pointer-reactive pollen dot-field behind the hero headline (capped, pauses off-screen).
+  Every effect respects `prefers-reduced-motion` and keeps full keyboard operation.
 
 ## Design & accessibility
 
@@ -111,7 +118,12 @@ documentation, directed by the team. Stack libraries: Next.js, React, Tailwind C
 visual design in this repository are original work created for this challenge; factual details
 about InteractUp (programmes, committees, community figures) come from interactup.in and the
 official Unstop listing, and are credited as reported by InteractUp where figures are shown.
-No competitor or template code/design was copied.
+No competitor or template code/design was copied. Design reference credit: the v2 motion
+layer took inspiration from the animated component gallery at
+[Scrolltide](https://www.scrolltide.co/components) (followspot navigation, prism/glow-ring
+buttons, vellum cards, bead/enamel tab indicators, wash reveals, pointer-reactive fields).
+No Scrolltide source code, prompts or assets were used — each effect was implemented from
+scratch in this codebase with Motion, CSS and canvas, adapted to InteractUp's stage theme.
 
 ## Submission checklist (Round 1)
 
@@ -119,8 +131,8 @@ No competitor or template code/design was copied.
 - [x] Project documentation — this README
 - [x] Tools & AI disclosure — above
 - [x] Live deployed link — https://habeebc84-create.github.io/INTERACT/ (GitHub Pages)
-- [ ] Walkthrough video — record the Booth, Pathway Finder and audience switcher in action
-- [ ] One `.docx` compiling all links + a Google Drive folder with the video, per the Round 1 rules
+- [x] Walkthrough video — 60-second captioned walkthrough with voiceover (Drive folder)
+- [x] One `.docx` compiling all links + a Google Drive folder with the video, per the Round 1 rules
 
 ## Roadmap to production
 

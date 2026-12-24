@@ -1,5 +1,77 @@
+"use client";
+
+import { useRef, useState, type PointerEvent } from "react";
 import { COMMITTEES } from "@/lib/data";
 import Reveal, { SectionHeading } from "./Reveal";
+
+type Committee = (typeof COMMITTEES)[number];
+
+/**
+ * Vellum card: frosted-glass sheen follows the pointer, the card tilts a few
+ * degrees toward it, and the detail rows fan out on hover / tap / keyboard.
+ * Original implementation inspired by frosted-folder card references.
+ */
+function CommitteeCard({ committee, index }: { committee: Committee; index: number }) {
+  const [fanned, setFanned] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    el.style.setProperty("--tilt-y", `${(px - 0.5) * 9}deg`);
+    el.style.setProperty("--tilt-x", `${(0.5 - py) * 7}deg`);
+    el.style.setProperty("--sheen-x", `${px * 100}%`);
+    el.style.setProperty("--sheen-y", `${py * 100}%`);
+  };
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty("--tilt-x", "0deg");
+    el.style.setProperty("--tilt-y", "0deg");
+  };
+
+  return (
+    <article
+      ref={ref}
+      data-effect="vellum-card"
+      data-fanned={fanned}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="vellum-card group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-ink/10 bg-paper/80 p-8 shadow-sm backdrop-blur-sm hover:shadow-2xl hover:shadow-violet/15"
+    >
+      <span
+        className="display relative text-5xl font-bold text-violet/25 transition group-hover:text-violet/60"
+        aria-hidden="true"
+      >
+        0{index + 1}
+      </span>
+      <h3 className="display relative mt-5 text-2xl font-bold leading-snug">{committee.name}</h3>
+      <p className="relative mt-1.5 font-bold text-lime-deep">{committee.verb}</p>
+      <p className="relative mt-4 flex-1 leading-relaxed text-ink/70">{committee.body}</p>
+      <ul className="vellum-fan relative mt-6 space-y-2 border-t border-ink/10 pt-5 text-sm font-medium text-ink/75">
+        {committee.points.map((point) => (
+          <li
+            key={point}
+            className="flex gap-2.5 rounded-xl bg-cream/90 px-3 py-2 ring-1 ring-ink/8"
+          >
+            <span className="text-violet" aria-hidden="true">✦</span> {point}
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        aria-expanded={fanned}
+        onClick={() => setFanned((v) => !v)}
+        className="relative mt-6 self-start rounded-full border border-violet/35 px-4 py-2 text-sm font-bold text-violet transition hover:bg-violet hover:text-paper"
+      >
+        {fanned ? "Fold details" : "Fan details"}
+      </button>
+    </article>
+  );
+}
 
 export default function Committees() {
   return (
@@ -13,22 +85,8 @@ export default function Committees() {
           />
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
             {COMMITTEES.map((committee, i) => (
-              <Reveal key={committee.name} delay={i * 0.1}>
-                <article className="group flex h-full flex-col rounded-[2rem] border border-ink/10 bg-paper p-8 transition hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-ink/12">
-                  <span className="display text-5xl font-bold text-violet/25 transition group-hover:text-violet/60" aria-hidden="true">
-                    0{i + 1}
-                  </span>
-                  <h3 className="display mt-5 text-2xl font-bold leading-snug">{committee.name}</h3>
-                  <p className="mt-1.5 font-bold text-lime-deep">{committee.verb}</p>
-                  <p className="mt-4 flex-1 leading-relaxed text-ink/70">{committee.body}</p>
-                  <ul className="mt-6 space-y-2 border-t border-ink/10 pt-5 text-sm font-medium text-ink/75">
-                    {committee.points.map((point) => (
-                      <li key={point} className="flex gap-2.5">
-                        <span className="text-violet" aria-hidden="true">✦</span> {point}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
+              <Reveal key={committee.name} delay={i * 0.1} className="h-full">
+                <CommitteeCard committee={committee} index={i} />
               </Reveal>
             ))}
           </div>

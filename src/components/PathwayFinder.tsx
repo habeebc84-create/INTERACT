@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import Reveal, { SectionHeading } from "./Reveal";
 
 type CommitteeId = "skill" | "corporate" | "startup";
@@ -91,6 +91,7 @@ const QUESTIONS: { id: string; question: string; options: Option[] }[] = [
 ];
 
 export default function PathwayFinder() {
+  const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Option[]>([]);
   const [copied, setCopied] = useState(false);
@@ -220,7 +221,22 @@ export default function PathwayFinder() {
                   ) : null}
                 </>
               ) : result ? (
-                <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+                <motion.div
+                  data-effect="result-wash"
+                  className="relative overflow-hidden rounded-3xl"
+                  initial={reduce ? false : { opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45 }}
+                >
+                  {!reduce ? (
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ x: "-115%" }}
+                      animate={{ x: "115%" }}
+                      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                      className="wash-sweep pointer-events-none absolute inset-y-0 left-0 z-10 w-full"
+                    />
+                  ) : null}
                   <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet">
                     Your pathway
                   </p>
@@ -233,12 +249,18 @@ export default function PathwayFinder() {
                   <h4 className="mt-7 font-bold">Your first three steps</h4>
                   <ol className="mt-3 space-y-3">
                     {COMMITTEE_INFO[result].steps.map((s, i) => (
-                      <li key={s} className="flex gap-3.5">
+                      <motion.li
+                        key={s}
+                        initial={reduce ? false : { opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, delay: 0.25 + i * 0.12 }}
+                        className="flex gap-3.5"
+                      >
                         <span className="display grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink font-bold text-lime">
                           {i + 1}
                         </span>
                         <span className="pt-1 leading-relaxed text-ink/80">{s}</span>
-                      </li>
+                      </motion.li>
                     ))}
                   </ol>
 
